@@ -4,7 +4,7 @@ permissions:
   contents: read
 jobs:
   iphone:
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
@@ -13,6 +13,8 @@ jobs:
       - name: Build iPhone application
         run: |
           set -euo pipefail
+          xc=$(find /Applications -maxdepth 1 -name 'Xcode_26*.app' | sort -V | tail -1)
+          if [ -n "$xc" ]; then export DEVELOPER_DIR="$xc/Contents/Developer"; fi
           xcodebuild -version
           xcodebuild -quiet -project Toqdas.xcodeproj -scheme Toqdas -configuration Release -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/build" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
           mkdir Payload
@@ -26,3 +28,4 @@ jobs:
           name: Togdas-iPhone
           path: Togdas.ipa
           retention-days: 1
+
